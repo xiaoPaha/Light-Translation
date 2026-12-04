@@ -86,6 +86,14 @@ class SettingsPage(QWidget):
         self.auto_hide.setSuffix(" 秒")
         self.auto_hide.setSpecialValueText("不自动隐藏")
         overlay_card.add_layout(_setting_row("自动隐藏", "0 表示一直显示", self.auto_hide))
+        self.dismiss_esc = QCheckBox("按 Esc 关闭译文浮层")
+        overlay_card.add_layout(
+            _setting_row("Esc 关闭", "Esc 仍会传递给游戏，不会抢占按键", self.dismiss_esc)
+        )
+        self.dismiss_click = QCheckBox("点击任意位置关闭译文浮层")
+        overlay_card.add_layout(
+            _setting_row("点击关闭", "鼠标点击会照常传给游戏，仅关闭浮层", self.dismiss_click)
+        )
         self.show_boxes = QCheckBox("在浮层上显示识别框")
         overlay_card.add_layout(_setting_row("识别框", "调试识别效果时可用", self.show_boxes))
         layout.addWidget(overlay_card)
@@ -111,12 +119,11 @@ class SettingsPage(QWidget):
 
         # ---------------------------------------------------------- translation
         translate_card = Card()
-        translate_card.add(_card_title("翻译", "轻量 OPUS 包速度更快，NLLB 支持语言更多。"))
+        translate_card.add(_card_title("翻译", "NLLB-200 INT8 本地推理，覆盖 200 种语言。"))
         self.engine = QComboBox()
-        self.engine.addItem("自动（优先 NLLB）", "auto")
-        self.engine.addItem("只用 NLLB 多语包", "nllb")
-        self.engine.addItem("只用 OPUS 轻量包", "opus")
-        translate_card.add_layout(_setting_row("翻译引擎", "安装多个模型时如何选择", self.engine))
+        self.engine.addItem("NLLB-200（本地）", "auto")
+        self.engine.addItem("仅使用本地 NLLB", "nllb")
+        translate_card.add_layout(_setting_row("翻译引擎", "NLLB-200 200 种语言，CPU 推理", self.engine))
         self.beam = QSpinBox()
         self.beam.setRange(1, 5)
         translate_card.add_layout(_setting_row("Beam Size", "越高越准确，也越慢", self.beam))
@@ -134,6 +141,14 @@ class SettingsPage(QWidget):
         general_card.add(_card_title("通用", ""))
         self.close_to_tray = QCheckBox("关闭窗口时最小化到托盘")
         general_card.add_layout(_setting_row("托盘", "退出请使用托盘菜单", self.close_to_tray))
+        self.hide_window_after_capture = QCheckBox("截图翻译后隐藏主界面")
+        general_card.add_layout(
+            _setting_row(
+                "截图后隐藏",
+                "避免主界面挡住游戏；按 Ctrl+Alt+S 可重新打开",
+                self.hide_window_after_capture,
+            )
+        )
         self.start_minimized = QCheckBox("启动时隐藏主窗口")
         general_card.add_layout(_setting_row("启动", "只保留托盘图标和快捷键", self.start_minimized))
         self.autostart = QCheckBox("开机自动启动")
@@ -170,6 +185,8 @@ class SettingsPage(QWidget):
         self.font_scale.setValue(int(config.overlay.font_scale * 100))
         self.opacity.setValue(config.overlay.background_opacity)
         self.auto_hide.setValue(config.overlay.auto_hide_seconds)
+        self.dismiss_esc.setChecked(config.overlay.dismiss_on_esc)
+        self.dismiss_click.setChecked(config.overlay.dismiss_on_click)
         self.show_boxes.setChecked(config.overlay.show_boxes)
         index = self.max_side.findData(config.ocr.max_side)
         self.max_side.setCurrentIndex(max(0, index))
@@ -182,6 +199,7 @@ class SettingsPage(QWidget):
         self.translate_threads.setValue(config.translate.threads)
         self.max_batch.setValue(config.translate.max_batch)
         self.close_to_tray.setChecked(config.ui.close_to_tray)
+        self.hide_window_after_capture.setChecked(config.ui.hide_window_after_capture)
         self.start_minimized.setChecked(config.ui.start_minimized)
         self.autostart.setChecked(config.ui.autostart)
         self.history_enabled.setChecked(config.ui.history_enabled)
@@ -204,6 +222,8 @@ class SettingsPage(QWidget):
         config.overlay.font_scale = self.font_scale.value() / 100.0
         config.overlay.background_opacity = self.opacity.value()
         config.overlay.auto_hide_seconds = self.auto_hide.value()
+        config.overlay.dismiss_on_esc = self.dismiss_esc.isChecked()
+        config.overlay.dismiss_on_click = self.dismiss_click.isChecked()
         config.overlay.show_boxes = self.show_boxes.isChecked()
         config.ocr.max_side = int(self.max_side.currentData())
         config.ocr.min_confidence = self.min_confidence.value() / 100.0
@@ -214,6 +234,7 @@ class SettingsPage(QWidget):
         config.translate.threads = self.translate_threads.value()
         config.translate.max_batch = self.max_batch.value()
         config.ui.close_to_tray = self.close_to_tray.isChecked()
+        config.ui.hide_window_after_capture = self.hide_window_after_capture.isChecked()
         config.ui.start_minimized = self.start_minimized.isChecked()
         config.ui.autostart = self.autostart.isChecked()
         config.ui.history_enabled = self.history_enabled.isChecked()

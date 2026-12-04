@@ -15,22 +15,24 @@
 
 - **主界面 + 后台托盘**：关闭窗口后继续在托盘运行，全局快捷键随时呼出。
 - **三种截图方式**：框选区域、全屏、实时翻译（持续监听同一区域）。
-- **本地 OCR**：PaddleOCR PP-OCRv5 / PP-OCRv3 ONNX 模型，内置英语、泰语、俄语、缅甸语。
-- **本地翻译**：NLLB-200 distilled 600M INT8（200 种语言，含泰语 / 俄语 / 缅甸语 → 中文），
-  另有 160 MB 的 OPUS-MT 轻量英语包（实验性）。
-- **点击穿透浮层**：译文按原文位置覆盖显示，不挡鼠标；自动排除自身截图（Windows 10 2004+）。
+- **本地 OCR**：PaddleOCR PP-OCRv5 / PP-OCRv3 ONNX 模型，内置英语、泰语、俄语、
+  缅甸语，以及覆盖越南语、菲律宾语、法语、德语、西班牙语等的拉丁语系模型。
+- **本地翻译**：NLLB-200 distilled 600M INT8（200 种语言，含泰语 / 俄语 / 缅甸语 /
+  越南语 / 菲律宾语 → 中文）。
+- **点击穿透浮层**：译文按原文位置覆盖显示，不挡鼠标；按 `Esc` 或点击任意位置立即关闭
+  （按键/点击仍会传给游戏，不抢输入）；默认 6 秒自动隐藏。
 - **模型管理器**：按需下载 / 删除模型，支持断点续传、SHA-256 校验、国内镜像回退。
-- **贴心的细节**：HiDPI、多显示器、毛玻璃暗色 UI、翻译历史、术语修正、开机自启、复制译文。
+- **贴心的细节**：HiDPI、多显示器、暗色 UI、翻译历史、游戏术语修正、开机自启、复制译文。
 
 ## 支持语言
 
 | 能力 | 语言 |
 | --- | --- |
-| 内置 OCR（开箱即用） | 英语、泰语、俄语、乌克兰语、保加利亚语、缅甸语 |
-| 可选 OCR（下载） | 法语、德语、西班牙语、意大利语、葡萄牙语、荷兰语、波兰语、捷克语、瑞典语、丹麦语、挪威语、芬兰语、土耳其语、越南语、印尼语、马来语、菲律宾语、罗马尼亚语、匈牙利语、韩语、中文、日语、希腊语、阿拉伯语、波斯语、乌尔都语、印地语、泰米尔语、泰卢固语 |
-| 翻译目标 | NLLB 支持的 200 种语言，包括中文、英语、日语、韩语、泰语、俄语、缅甸语、越南语、阿拉伯语等 |
+| 内置 OCR（开箱即用） | 英语、泰语、俄语、乌克兰语、保加利亚语、缅甸语、越南语、菲律宾语、法语、德语、西班牙语、意大利语、葡萄牙语、荷兰语、波兰语、土耳其语等拉丁语系 |
+| 可选 OCR（下载） | 捷克语、瑞典语、丹麦语、挪威语、芬兰语、印尼语、马来语、罗马尼亚语、匈牙利语、韩语、中文、日语、希腊语、阿拉伯语、波斯语、乌尔都语、印地语、泰米尔语、泰卢固语 |
+| 翻译目标 | NLLB 支持的 200 种语言，包括中文、英语、日语、韩语、泰语、俄语、缅甸语、越南语、菲律宾语、阿拉伯语等 |
 
-> 源语言“自动检测”目前支持英语、俄语、泰语等常见语种；缅甸语请手动选择。
+> 源语言“自动检测”目前支持英语、俄语、泰语等常见语种；缅甸语、越南语、菲律宾语请手动选择。
 
 ## 快速开始
 
@@ -41,9 +43,9 @@
 2. 解压到任意目录（不要放在需要管理员权限的目录）。
 3. 双击 `GameLens.exe`。
 4. 打开「模型」页面，下载 **NLLB-200 完整多语包**（约 651 MB）。
-5. 进入游戏，按 `Alt+A` 框选文字区域。
+5. 进入游戏，按 `Ctrl+Alt+A` 框选文字区域。
 
-首次启动只有约 34 MB 的 OCR 模型随程序分发；翻译模型因体积较大，按需下载。
+首次启动只有约 43 MB 的 OCR 模型随程序分发；翻译模型因体积较大，按需下载。
 
 ### 方式二：从源码运行
 
@@ -75,15 +77,18 @@ pytest
 
 | 默认快捷键 | 功能 |
 | --- | --- |
-| `Alt+A` | 框选区域并翻译 |
-| `Alt+X` | 翻译鼠标所在的整个屏幕 |
-| `Alt+C` | 开启 / 停止实时翻译（持续监听最近一次框选区域） |
-| `Alt+Q` | 显示主界面 |
+| `Ctrl+Alt+A` | 框选区域并翻译 |
+| `Ctrl+Alt+X` | 翻译鼠标所在的整个屏幕 |
+| `Ctrl+Alt+C` | 开启 / 停止实时翻译（持续监听最近一次框选区域） |
+| `Ctrl+Alt+S` | 显示主界面 |
 
 - 快捷键可以在「设置」中修改；如果被其他软件占用，程序会提示。
 - 托盘菜单提供相同的入口。关闭主窗口默认最小化到托盘，退出请用托盘菜单。
 - 实时翻译使用画面差异检测 + 翻译缓存，静态界面不会反复请求模型。
-- 浮层默认 15 秒后自动隐藏，可在设置中改为常驻；`Alt+X` 或托盘菜单可重新显示上一次译文。
+- 浮层默认 **6 秒**后自动隐藏；按 `Esc` 或点击任意位置可立即关闭，按键/点击会继续传给游戏。
+  可在「设置 → 浮层显示」中关闭这两种方式或调整时长；托盘菜单可重新显示上一次译文。
+- 「设置 → 通用 → 截图后隐藏」默认开启：从主界面发起截图翻译后，主界面不会回到游戏前面，
+  需要时按 `Ctrl+Alt+S` 打开。
 
 ### 游戏设置建议
 
@@ -96,15 +101,15 @@ pytest
 | 方案 | 运行时依赖 | 体积 |
 | --- | --- | --- |
 | PaddleOCR + PaddlePaddle + PyTorch NMT | Paddle、Torch | 2 GB+ |
-| **GameLens** | ONNX Runtime + CTranslate2 + Qt | 解压后约 340 MB（zip 约 136 MB） |
+| **GameLens** | ONNX Runtime + CTranslate2 + Qt | 解压后约 343 MB（zip 约 142 MB） |
 
 > 体积主要来自 Qt（53 MB）、OpenCV（86 MB）、CTranslate2（65 MB）、ONNX Runtime（44 MB）
-> 与内置 OCR 模型（34 MB）。没有 GPU 依赖，也不需要安装任何深度学习框架。
+> 与内置 OCR 模型（43 MB）。没有 GPU 依赖，也不需要安装任何深度学习框架。
 > 如果只需要一个“能跑”的最小方案，可自行移除 OpenCV 视频组件或改用更小的 UI 工具包。
 
 - OCR 用 ONNX Runtime，翻译用 CTranslate2，均不依赖深度学习框架。
 - 翻译模型 INT8 量化，纯 CPU 可跑；600M 模型单句约 0.2–0.8 秒。
-- 内置模型直接随程序分发，无需首次联网即可识别英语 / 泰语 / 俄语 / 缅甸语。
+- 内置模型直接随程序分发，无需首次联网即可识别英语 / 泰语 / 俄语 / 缅甸语 / 越南语 / 菲律宾语。
 
 ## 工作原理
 
@@ -118,7 +123,7 @@ mss 截屏（物理像素，HiDPI 映射）
 PP-OCR DB 检测 ──► 多语言 CTC 识别 ──► 行合并
       │
       ▼
-NLLB-200 (CTranslate2 INT8) / OPUS-MT
+NLLB-200 (CTranslate2 INT8)
       │
       ▼
 Qt 点击穿透浮层 + 主界面译文列表 + 历史记录
@@ -135,7 +140,7 @@ src/gamelens/
   languages.py      语言注册表 / 脚本检测
   core/             截图、流水线、热键、模型下载、历史
   ocr/              DB 检测 + PP-OCR/缅甸语识别
-  translate/        NLLB / OPUS CTranslate2 引擎
+  translate/        NLLB CTranslate2 引擎、游戏术语修正
   ui/               PySide6 界面、浮层、框选器、托盘
   assets/models/    内置 OCR 模型（Apache-2.0）
 tests/              单元测试 + OCR 集成测试
@@ -160,7 +165,8 @@ A：缅甸语使用社区 CRNN 模型（8.9 MB），对印刷体较好，对花�
 
 **Q：翻译质量一般？**
 A：这是 6 亿参数的本地模型，适合菜单、任务、物品描述等短文本；长对话建议人工校对。
-英文 → 中文可在模型页额外安装 OPUS 轻量包，或继续使用 NLLB。
+程序内置了一批游戏术语修正（Health→生命值、Critical Strike→暴击等），并在「设置 → 翻译」
+提供 Beam Size；对特定游戏的专有名词，建议结合上下文人工确认。
 
 **Q：Windows 提示“未知发布者”/ 杀毒软件报警？**
 A：exe 未做代码签名，SmartScreen 会出现提示；PyInstaller 打包的程序也偶尔被误报。
@@ -175,11 +181,10 @@ A：只有点击“下载模型”时才会访问模型托管站。日常截图�
 - 程序代码：[MIT](LICENSE)
 - OCR 模型：PaddleOCR（Apache-2.0）与 ksithu/myanmar-crnn-ocr（Apache-2.0）
 - NLLB-200 模型：**CC-BY-NC-4.0，仅限非商业用途**
-- OPUS-MT 模型：CC-BY-4.0
 - Qt / PySide6：LGPL-3.0（动态链接）
 
 完整第三方声明见 [NOTICE](NOTICE)。如果你要商业使用，请替换为可商用的翻译模型
-（例如 OPUS-MT 或自建模型）。
+（例如自建或可商用的 NMT 模型）。
 
 > 本项目仅用于个人学习与语言辅助。请遵守游戏服务条款与当地法律，不要用于作弊、
 > 绕过区域限制或其他违反服务条款的用途。
@@ -190,12 +195,12 @@ A：只有点击“下载模型”时才会访问模型托管站。日常截图�
 
 **GameLens** is a lightweight, fully offline Windows screenshot translator for games.
 
-- Global hotkeys (`Alt+A` region, `Alt+X` full screen, `Alt+C` live mode).
-- Local OCR via PaddleOCR ONNX models: English, Thai, Russian, Burmese bundled;
-  more languages downloadable.
-- Local NMT via NLLB-200 distilled 600M (CTranslate2 INT8, 200 languages) or the
-  compact OPUS-MT English↔Chinese packs.
-- Click-through overlay, tray operation, model manager, history, HiDPI support.
+- Global hotkeys (`Ctrl+Alt+A` region, `Ctrl+Alt+X` full screen, `Ctrl+Alt+C` live mode).
+- Local OCR via PaddleOCR ONNX models: English, Thai, Russian, Burmese and Latin
+  (Vietnamese, Filipino, French, German, Spanish and more) are bundled.
+- Local NMT via NLLB-200 distilled 600M (CTranslate2 INT8, 200 languages).
+- Click-through overlay with Esc / click dismissal, tray operation, model manager,
+  history, HiDPI support.
 - No PyTorch, no PaddlePaddle, no telemetry.
 
 Download the latest `GameLens-*-win64.zip` from Releases, extract, run

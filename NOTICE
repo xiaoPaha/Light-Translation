@@ -37,11 +37,6 @@ Downloadable translation models
   Model license: CC-BY-NC-4.0 — NON-COMMERCIAL USE ONLY.
   https://huggingface.co/facebook/nllb-200-distilled-600M
   https://huggingface.co/Serkan007/CTranslate2-nllb-200-int8
-* OPUS-MT English↔Chinese, CTranslate2 conversion by gaudi.
-  Model license: CC-BY-4.0.
-  https://huggingface.co/Helsinki-NLP/opus-mt-en-zh
-  https://huggingface.co/Helsinki-NLP/opus-mt-zh-en
-
 Model files are not part of the MIT-licensed source code. If you redistribute
 the application with models included, you must comply with the model licenses
 above (in particular the non-commercial restriction of NLLB-200).

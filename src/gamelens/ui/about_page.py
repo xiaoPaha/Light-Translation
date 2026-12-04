@@ -50,7 +50,7 @@ class AboutPage(QWidget):
         tech.add(_section_title("技术栈"))
         for name, detail in (
             ("文字检测 / 识别", "PaddleOCR PP-OCRv5 / PP-OCRv3 + 缅甸语 CRNN（Apache-2.0），ONNX Runtime CPU 推理"),
-            ("机器翻译", "NLLB-200 distilled 600M INT8（CC-BY-NC-4.0）与 OPUS-MT（CC-BY-4.0），CTranslate2 推理"),
+            ("机器翻译", "NLLB-200 distilled 600M INT8（CC-BY-NC-4.0），CTranslate2 CPU 推理"),
             ("界面", "PySide6 / Qt 6，单进程，约 120 MB 安装体积"),
             ("截图", "mss，支持多显示器与 HiDPI"),
         ):
@@ -72,7 +72,7 @@ class AboutPage(QWidget):
         licenses.add(
             _body(
                 "OCR 模型来自 PaddleOCR，Apache-2.0；缅甸语模型来自 ksithu/myanmar-crnn-ocr，Apache-2.0。"
-                "NLLB-200 使用 CC-BY-NC-4.0，仅限非商业用途；OPUS-MT 使用 CC-BY-4.0。"
+                "NLLB-200 使用 CC-BY-NC-4.0，仅限非商业用途。"
                 "商业使用请替换为可商用的翻译模型。"
             )
         )

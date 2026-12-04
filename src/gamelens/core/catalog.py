@@ -102,21 +102,23 @@ OCR_BUNDLED: tuple[ModelPack, ...] = (
         homepage="https://huggingface.co/ksithu/myanmar-crnn-ocr",
         recommended=True,
     ),
-)
-
-OCR_OPTIONAL: tuple[ModelPack, ...] = (
     ModelPack(
         id="latin",
         kind="ocr",
-        name_zh="西欧 / 拉丁语系",
-        name_en="Western European (Latin)",
-        description_zh="覆盖法语、德语、西班牙语、意大利语、葡萄牙语、荷兰语、波兰语、土耳其语、越南语等 30 多种语言。",
-        description_en="French, German, Spanish, Italian, Portuguese, Dutch, Polish, Turkish, Vietnamese and 20+ more.",
-        size_mb=7.5,
+        name_zh="拉丁语系（越南语 / 菲律宾语 / 西欧）",
+        name_en="Latin script (Vietnamese / Filipino / Western Europe)",
+        description_zh="内置 PP-OCRv5 拉丁模型，支持法语、德语、西班牙语、意大利语、葡萄牙语、荷兰语、波兰语、土耳其语、越南语、菲律宾语等 30 多种语言。",
+        description_en="Bundled PP-OCRv5 Latin recognizer: French, German, Spanish, Italian, Portuguese, Dutch, Polish, Turkish, Vietnamese, Filipino and 20+ more.",
+        size_mb=7.9,
         languages=("fr", "de", "es", "it", "pt", "nl", "pl", "cs", "sv", "da", "no", "fi", "tr", "vi", "id", "ms", "tl", "ro", "hu", "sw", "af", "uz", "is"),
+        bundled=True,
         license="Apache-2.0",
         homepage="https://huggingface.co/monkt/paddleocr-onnx",
+        recommended=True,
     ),
+)
+
+OCR_OPTIONAL: tuple[ModelPack, ...] = (
     ModelPack(
         id="korean",
         kind="ocr",
@@ -204,7 +206,6 @@ OCR_OPTIONAL: tuple[ModelPack, ...] = (
 )
 
 _OCR_REMOTE = {
-    "latin": ("languages/latin/rec.onnx", "languages/latin/dict.txt"),
     "korean": ("languages/korean/rec.onnx", "languages/korean/dict.txt"),
     "chinese": ("languages/chinese/rec.onnx", "languages/chinese/dict.txt"),
     "greek": ("languages/greek/rec.onnx", "languages/greek/dict.txt"),
@@ -232,8 +233,6 @@ OCR_PACKS: tuple[ModelPack, ...] = OCR_BUNDLED + OCR_OPTIONAL
 
 # --------------------------------------------------------------------- Translation
 NLLB_REPO = "Serkan007/CTranslate2-nllb-200-int8"
-_OPUS_EN_ZH = "gaudi/opus-mt-en-zh-ctranslate2"
-_OPUS_ZH_EN = "gaudi/opus-mt-zh-en-ctranslate2"
 
 TRANSLATION_PACKS: tuple[ModelPack, ...] = (
     ModelPack(
@@ -258,48 +257,6 @@ TRANSLATION_PACKS: tuple[ModelPack, ...] = (
         license_url="https://huggingface.co/facebook/nllb-200-distilled-600M",
         homepage="https://huggingface.co/Serkan007/CTranslate2-nllb-200-int8",
         recommended=True,
-    ),
-    ModelPack(
-        id="opus-en-zh",
-        kind="translation",
-        name_zh="实验性 · 轻量英语 → 中文",
-        name_en="Experimental: Lite English → Chinese (OPUS-MT)",
-        description_zh="仅 160 MB，英语翻译为中文。只玩英文游戏时下载它即可。",
-        description_en="Only 160 MB, translates English to Chinese. Ideal for English-only games.",
-        size_mb=160.0,
-        languages=("en", "zh"),
-        files=(
-            ModelFile("config.json", _OPUS_EN_ZH, "config.json"),
-            ModelFile("model.bin", _OPUS_EN_ZH, "model.bin"),
-            ModelFile("shared_vocabulary.json", _OPUS_EN_ZH, "shared_vocabulary.json"),
-            ModelFile("source.spm", _OPUS_EN_ZH, "source.spm"),
-            ModelFile("target.spm", _OPUS_EN_ZH, "target.spm"),
-            ModelFile("tokenizer_config.json", _OPUS_EN_ZH, "tokenizer_config.json"),
-        ),
-        license="CC-BY-4.0",
-        license_url="https://huggingface.co/Helsinki-NLP/opus-mt-en-zh",
-        homepage="https://huggingface.co/gaudi/opus-mt-en-zh-ctranslate2",
-    ),
-    ModelPack(
-        id="opus-zh-en",
-        kind="translation",
-        name_zh="实验性 · 轻量中文 → 英语",
-        name_en="Experimental: Lite Chinese → English (OPUS-MT)",
-        description_zh="仅 160 MB，把中文翻译成英语，适合和 opus-en-zh 配套使用。",
-        description_en="Only 160 MB, translates Chinese to English.",
-        size_mb=160.0,
-        languages=("zh", "en"),
-        files=(
-            ModelFile("config.json", _OPUS_ZH_EN, "config.json"),
-            ModelFile("model.bin", _OPUS_ZH_EN, "model.bin"),
-            ModelFile("shared_vocabulary.json", _OPUS_ZH_EN, "shared_vocabulary.json"),
-            ModelFile("source.spm", _OPUS_ZH_EN, "source.spm"),
-            ModelFile("target.spm", _OPUS_ZH_EN, "target.spm"),
-            ModelFile("tokenizer_config.json", _OPUS_ZH_EN, "tokenizer_config.json"),
-        ),
-        license="CC-BY-4.0",
-        license_url="https://huggingface.co/Helsinki-NLP/opus-mt-zh-en",
-        homepage="https://huggingface.co/gaudi/opus-mt-zh-en-ctranslate2",
     ),
 )
 

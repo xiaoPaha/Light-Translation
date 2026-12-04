@@ -16,13 +16,13 @@ from . import paths
 
 log = logging.getLogger(__name__)
 
-CONFIG_VERSION = 1
+CONFIG_VERSION = 3
 
 DEFAULT_HOTKEYS = {
-    "capture_region": "Alt+A",
-    "capture_screen": "Alt+X",
-    "toggle_live": "Alt+C",
-    "show_window": "Alt+Q",
+    "capture_region": "Ctrl+Alt+A",
+    "capture_screen": "Ctrl+Alt+X",
+    "toggle_live": "Ctrl+Alt+C",
+    "show_window": "Ctrl+Alt+S",
 }
 
 
@@ -39,9 +39,11 @@ class OverlayConfig:
     show_original: bool = False
     font_scale: float = 1.0
     background_opacity: int = 80  # 0-100
-    auto_hide_seconds: int = 15  # 0 = never hide
+    auto_hide_seconds: int = 6  # 0 = never hide
     click_through: bool = True
     show_boxes: bool = False
+    dismiss_on_esc: bool = True
+    dismiss_on_click: bool = True
 
 
 @dataclass
@@ -57,7 +59,7 @@ class OcrConfig:
 
 @dataclass
 class TranslateConfig:
-    # auto = prefer the compact OPUS pack for en<->zh, fall back to NLLB
+    # Reserved for future engines; NLLB is the only local backend today.
     engine: str = "auto"
     beam_size: int = 2
     max_batch: int = 16
@@ -83,6 +85,7 @@ class UiConfig:
     start_minimized: bool = False
     autostart: bool = False
     hide_overlay_on_capture: bool = True
+    hide_window_after_capture: bool = True
     history_enabled: bool = True
 
 
@@ -133,6 +136,33 @@ class Config:
                     setattr(config, name, _coerce(current, value))
                 except (TypeError, ValueError):
                     log.debug("Ignoring invalid config value %s", name)
+        version = int(raw.get("version", 1))
+        # v1 kept the overlay on screen for 15 s; the new default (plus Esc /
+        # click dismissal) is much less intrusive during a match.
+        if version < 2 and config.overlay.auto_hide_seconds == 15:
+            config.overlay.auto_hide_seconds = 6
+        # v2 used single-modifier Alt shortcuts that conflict with many games and
+        # screenshot tools. Migrate untouched defaults to Ctrl+Alt combos.
+        if version < 3:
+            legacy_defaults = (
+                {
+                    "capture_region": "Alt+A",
+                    "capture_screen": "Alt+X",
+                    "toggle_live": "Alt+C",
+                    "show_window": "Alt+Q",
+                },
+                {
+                    "capture_region": "Alt+Z",
+                    "capture_screen": "Alt+X",
+                    "toggle_live": "Alt+C",
+                    "show_window": "Alt+Q",
+                },
+            )
+            for old in legacy_defaults:
+                if all(getattr(config.hotkeys, key) == value for key, value in old.items()):
+                    for key, value in DEFAULT_HOTKEYS.items():
+                        setattr(config.hotkeys, key, value)
+                    break
         config.version = CONFIG_VERSION
         return config
 

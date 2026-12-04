@@ -33,6 +33,10 @@ GameLens 是一个单进程 Qt 应用，重计算全部在后台线程中完成�
   `paintEvent` 中 `painter.scale(1/dpr)` 后直接用截图内的物理像素坐标绘制。
 - 浮层调用 `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`，避免被下一次截图拍到
   （Windows 10 2004+；旧系统退化为无保护）。
+- 浮层显示期间，`DismissWatcher` 安装 `WH_KEYBOARD_LL` / `WH_MOUSE_LL` 低级钩子：
+  按 Esc 或鼠标点击时关闭浮层，但**不吞掉**输入（`CallNextHookEx` 继续传递），
+  因此游戏仍能收到 Esc / 点击。钩子只在浮层可见时存在，命中一次即卸载。
+  若系统禁止安装钩子，自动隐藏（默认 6 秒）仍然生效。
 
 ## 截图流程
 
@@ -78,18 +82,11 @@ GameLens 是一个单进程 Qt 应用，重计算全部在后台线程中完成�
 
 ## 翻译
 
-`TranslationService` 根据源/目标语言和已安装模型选择引擎：
+`TranslationService` 目前只使用已测试的 NLLB-200：
 
-| 条件 | 引擎 |
-| --- | --- |
-| `engine=auto` 且 NLLB 已安装 | NLLB（默认） |
-| `engine=auto/opus`、en→zh、opus-en-zh 已安装且 NLLB 未安装 | OPUS |
-| `engine=opus`、zh→en、opus-zh-en 已安装 | OPUS |
-| 其余且 NLLB 已安装 | NLLB |
-
-- NLLB：源 token 前加 FLORES-200 语言标记，`target_prefix` 指定目标语言，
+- 源 token 前加 FLORES-200 语言标记，`target_prefix` 指定目标语言，
   `tokenizers.Tokenizer` 编解码，`translate_batch` 一次处理多行。
-- OPUS：SentencePiece 分词，`CTranslate2` 直接接收 token 字符串。
+- 模型在第一次翻译时加载并常驻；`engine` 配置项预留给未来的本地引擎。
 - 行级 LRU 缓存（`translate_cached`）供实时模式使用；命中时重排序到队尾。
 - 术语后处理：仅当源句包含对应英文术语时，修正 NLLB 的常见 UI 误译
   （Health→生命值、Mana→法力值等）。

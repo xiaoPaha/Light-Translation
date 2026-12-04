@@ -3,6 +3,8 @@
 GameLens 的模型分三类：**内置 OCR**、**可选 OCR**、**翻译模型**。
 所有推理都在 CPU 上运行，通过 ONNX Runtime（OCR）与 CTranslate2（翻译）完成。
 
+内置 OCR 模型共约 43 MB，随程序分发。
+
 ## 内置 OCR（随程序分发）
 
 | 模型 | 语言 | 文件 | 体积 | 许可 |
@@ -12,6 +14,7 @@ GameLens 的模型分三类：**内置 OCR**、**可选 OCR**、**翻译模型**
 | PP-OCRv5 mobile rec | 泰语（含英文混排） | `rec/thai/model.onnx` + `dict.txt` | 7.9 MB | Apache-2.0 |
 | PP-OCRv5 mobile rec | 俄语 / 乌克兰语 / 白俄罗斯语 / 保加利亚语 | `rec/eslav/model.onnx` + `dict.txt` | 7.9 MB | Apache-2.0 |
 | Myanmar CRNN | 缅甸语 | `rec/myanmar/model.onnx` | 8.9 MB | Apache-2.0 |
+| PP-OCRv5 mobile rec | 拉丁语系：越南语、菲律宾语、法语、德语、西班牙语、意大利语、葡萄牙语等 | `rec/latin/model.onnx` + `dict.txt` | 7.9 MB | Apache-2.0 |
 
 来源：
 
@@ -24,7 +27,6 @@ GameLens 的模型分三类：**内置 OCR**、**可选 OCR**、**翻译模型**
 
 | 语言组 | 语言 | 体积 | 备注 |
 | --- | --- | --- | --- |
-| Latin | 法语、德语、西班牙语、意大利语、葡萄牙语、荷兰语、波兰语、捷克语、瑞典语、丹麦语、挪威语、芬兰语、土耳其语、越南语、印尼语、马来语、菲律宾语、罗马尼亚语、匈牙利语、斯瓦希里语、南非荷兰语、乌兹别克语、冰岛语 | 7.5 MB | 与英文模型同结构 |
 | Korean | 韩语 | 13 MB | PP-OCRv5 |
 | Chinese | 中文、日语 | 81 MB | PP-OCRv5，含假名 |
 | Greek | 希腊语 | 7.4 MB | PP-OCRv5 |
@@ -40,14 +42,12 @@ GameLens 的模型分三类：**内置 OCR**、**可选 OCR**、**翻译模型**
 | ID | 模型 | 覆盖 | 体积 | 许可 | 默认 |
 | --- | --- | --- | --- | --- | --- |
 | `nllb-600m-int8` | NLLB-200 distilled 600M，INT8 CTranslate2 | 200 种语言，任意语言对 | ~651 MB | **CC-BY-NC-4.0** | 推荐 |
-| `opus-en-zh` | OPUS-MT en→zh，CTranslate2 | 英语→中文 | ~160 MB | CC-BY-4.0 | 可选（实验性） |
-| `opus-zh-en` | OPUS-MT zh→en，CTranslate2 | 中文→英语 | ~160 MB | CC-BY-4.0 | 可选（实验性） |
 
 NLLB 使用 FLORES-200 语言代码（如 `eng_Latn`、`zho_Hans`、`tha_Thai`、`rus_Cyrl`、
 `mya_Mymr`），代码映射见 `src/gamelens/languages.py`。
 
 > **许可提醒**：NLLB-200 是 CC-BY-NC-4.0，仅限非商业用途。GameLens 代码是 MIT，
-> 但如果你要商业分发，请仅使用可商用的 OPUS-MT 模型或替换成自建模型。
+> 但如果你要商业分发，请替换成自建或可商用的 NMT 模型。
 
 ## 模型存放位置
 
@@ -86,5 +86,5 @@ NLLB 使用 FLORES-200 语言代码（如 `eng_Latn`、`zho_Hans`、`tha_Thai`�
 ## 校验和
 
 `core/catalog.py` 中 NLLB 的每个文件都记录了 SHA-256，下载后会校验。
-可选 OCR 与 OPUS 包当前只校验文件大小；如需校验，可在下载后计算哈希并填入
+可选 OCR 包当前只校验文件大小；如需校验，可在下载后计算哈希并填入
 `ModelFile.sha256`。

@@ -5,7 +5,7 @@ from __future__ import annotations
 import ctypes
 import logging
 
-from PySide6.QtCore import QPoint, QRect, QRectF, Qt, QTimer
+from PySide6.QtCore import QPoint, QRect, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetrics, QGuiApplication, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
@@ -19,6 +19,8 @@ WDA_EXCLUDEFROMCAPTURE = 0x00000011
 
 
 class TranslationOverlay(QWidget):
+    overlay_closed = Signal()
+
     def __init__(self, config) -> None:
         super().__init__(
             None,
@@ -74,6 +76,11 @@ class TranslationOverlay(QWidget):
     def keep_visible(self) -> None:
         if self.config.auto_hide_seconds > 0:
             self._hide_timer.start(int(self.config.auto_hide_seconds * 1000))
+
+    def hideEvent(self, event) -> None:  # noqa: N802
+        self._hide_timer.stop()
+        self.overlay_closed.emit()
+        super().hideEvent(event)
 
     # ------------------------------------------------------------------ painting
     def paintEvent(self, event) -> None:  # noqa: N802

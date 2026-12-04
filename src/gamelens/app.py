@@ -30,6 +30,7 @@ from .ocr.registry import MissingOcrModel
 from .translate.base import MissingTranslationModel
 from .translate.service import TranslationService
 from .ui import theme
+from .ui.dismiss_watcher import DismissWatcher
 from .ui.hotkeys import HotkeyManager
 from .ui.main_window import MainWindow
 from .ui.overlay import TranslationOverlay
@@ -55,6 +56,9 @@ class AppController:
         self.hotkeys = HotkeyManager()
         self.hotkeys.triggered.connect(self._on_hotkey)
         self.hotkeys.failed.connect(self._on_hotkey_failed)
+        self.dismiss_watcher = DismissWatcher()
+        self.dismiss_watcher.dismissed.connect(self._on_overlay_dismissed)
+        self.overlay.overlay_closed.connect(self.dismiss_watcher.stop)
 
         self._worker: TranslateWorker | None = None
         self._live: LiveWorker | None = None
@@ -126,6 +130,9 @@ class AppController:
         self._act_overlay = QAction("重新显示译文", menu)
         self._act_overlay.triggered.connect(self.show_last_overlay)
         menu.addAction(self._act_overlay)
+        self._act_hide_overlay = QAction("隐藏译文浮层", menu)
+        self._act_hide_overlay.triggered.connect(self.overlay.clear)
+        menu.addAction(self._act_hide_overlay)
         menu.addSeparator()
         self._act_models = QAction("模型管理", menu)
         self._act_models.triggered.connect(self.show_models_page)
@@ -194,9 +201,11 @@ class AppController:
         if self._restore_window_after_capture:
             self.window.hide()
 
-    def _restore_window(self) -> None:
-        if self._restore_window_after_capture:
-            self._restore_window_after_capture = False
+    def _restore_window(self, *, force: bool = False) -> None:
+        if not self._restore_window_after_capture:
+            return
+        self._restore_window_after_capture = False
+        if force or not self.config.ui.hide_window_after_capture:
             self.window.show()
 
     # ------------------------------------------------------------------ capture
@@ -228,7 +237,7 @@ class AppController:
     def _on_region_cancelled(self) -> None:
         self._selector = None
         self._pending_live = False
-        self._restore_window()
+        self._restore_window(force=True)
 
     def _capture_region_now(self) -> None:
         if self._region is None:
@@ -238,7 +247,7 @@ class AppController:
                 self._region.x(), self._region.y(), self._region.width(), self._region.height()
             )
         except Exception as exc:  # noqa: BLE001
-            self._restore_window()
+            self._restore_window(force=True)
             self.notify("截图失败", str(exc))
             return
         self._restore_window()
@@ -255,7 +264,7 @@ class AppController:
         try:
             monitor = monitor_under_cursor()
         except Exception as exc:  # noqa: BLE001
-            self._restore_window()
+            self._restore_window(force=True)
             self.notify("无法获取屏幕信息", str(exc))
             return
         cursor = QCursor.pos()
@@ -271,7 +280,7 @@ class AppController:
         if not self.pipeline.translator.has_any_model():
             self.show_window()
             self.show_models_page()
-            self.notify("缺少翻译模型", "请下载 NLLB 或 OPUS 模型后再翻译。")
+            self.notify("缺少翻译模型", "请先下载 NLLB-200 多语包后再翻译。")
             return False
         return True
 
@@ -306,6 +315,7 @@ class AppController:
         self._region_origin = QPoint(origin)
         self._region_screen = screen
         self.overlay.present(result, region, origin, screen or QGuiApplication.primaryScreen())
+        self._start_overlay_watcher()
         self.window.set_result(result, frame)
         if self.config.ui.history_enabled:
             self.history.append_result(result)
@@ -340,6 +350,7 @@ class AppController:
             return
         screen = self._region_screen or QGuiApplication.primaryScreen()
         self.overlay.present(self._last_result, self._region, self._region_origin, screen)
+        self._start_overlay_watcher()
 
     # ------------------------------------------------------------------ live
     def toggle_live(self) -> None:
@@ -393,7 +404,21 @@ class AppController:
         screen = self._region_screen or QGuiApplication.primaryScreen()
         if self._region is not None:
             self.overlay.present(result, self._region, self._region_origin, screen)
+            self._start_overlay_watcher()
         self.window.set_result(result, frame)
+
+    # ------------------------------------------------------------------ overlay dismissal
+    def _start_overlay_watcher(self) -> None:
+        config = self.config.overlay
+        self.dismiss_watcher.start(esc=config.dismiss_on_esc, click=config.dismiss_on_click)
+
+    def _on_overlay_dismissed(self, reason: str) -> None:
+        if not self.overlay.isVisible():
+            return
+        self.overlay.clear()
+        self.window.translate_page.set_status(
+            "译文浮层已关闭（Esc）" if reason == "esc" else "译文浮层已关闭（点击）"
+        )
 
     def _on_live_failed(self, message: str) -> None:
         self.stop_live()
@@ -526,6 +551,7 @@ class AppController:
             worker.wait(8000)
             self._worker = None
             self._busy = False
+        self.dismiss_watcher.stop()
         self.hotkeys.stop()
         self.capture.close()
         self.overlay.clear()

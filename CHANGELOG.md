@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.0 — 2026-12-05
+
+### Added
+
+- Bundled the PP-OCRv5 Latin recognizer: **Vietnamese**, **Filipino**, French,
+  German, Spanish, Italian, Portuguese, Dutch, Polish, Turkish and more now work
+  as OCR source languages out of the box.
+- Esc / click dismissal for the translation overlay. Input is observed with
+  pass-through low-level hooks, so the game still receives the key or click.
+- `hide_window_after_capture` setting: keep the main window out of the way after
+  a screenshot translation (`Ctrl+Alt+S` brings it back).
+- A "隐藏译文浮层" tray action.
+- More game-term post-editing (critical strike, life steal, magic resist, ...).
+- Config migration: overlay auto-hide is now 6 s (was 15 s) and the default
+  hotkeys moved to `Ctrl+Alt+A/X/C/S` to avoid common game/tool conflicts.
+
+### Removed
+
+- The experimental OPUS-MT packs: testing showed the third-party CTranslate2
+  conversion produced repeated/garbled output, so only the tested NLLB-200
+  model is offered to users.
+
 ## 0.1.0 — 2026-12-04
 
 First public release.

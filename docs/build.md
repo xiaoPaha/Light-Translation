@@ -65,8 +65,8 @@ pyinstaller --noconfirm --clean packaging\gamelens.spec
 
 ## 打包细节
 
-- 采用 **onedir** 而非 onefile：启动更快，避免每次解压 340 MB 到临时目录，
-  也减少杀毒软件误报。完整目录约 338 MB，zip 约 136 MB。
+- 采用 **onedir** 而非 onefile：启动更快，避免每次解压 343 MB 到临时目录，
+  也减少杀毒软件误报。完整目录约 343 MB，zip 约 142 MB。
 - Qt 只保留 QtCore / QtGui / QtWidgets / QtNetwork，`QtQml`、`QtQuick`、
   `QtWebEngine` 等全部排除，减小体积。
 - 不启用 UPX：压缩后的 exe 更容易被反作弊 / 杀毒软件误判。

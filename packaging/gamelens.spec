@@ -25,7 +25,6 @@ hiddenimports = [
     "onnxruntime",
     "onnxruntime.capi._pybind_state",
     "tokenizers",
-    "sentencepiece",
     "mss",
     "cv2",
     "PySide6.QtNetwork",

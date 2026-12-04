@@ -42,7 +42,7 @@ class TranslatePage(QWidget):
         root.setSpacing(16)
 
         self.heading = Heading("截图翻译", "框选游戏画面，本地识别、本地翻译，全程离线。")
-        self.hotkey_badge = Badge("Alt+Z", "badge")
+        self.hotkey_badge = Badge("Ctrl+Alt+A", "badge")
         self.heading.add_action(self.hotkey_badge)
         root.addWidget(self.heading)
 

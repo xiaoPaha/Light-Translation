@@ -70,7 +70,7 @@ class ModelsPage(QWidget):
         layout.addWidget(
             _section(
                 "翻译模型",
-                "轻量包只支持英语↔中文；NLLB 覆盖 200 种语言，包含泰语、俄语、缅甸语。",
+                "NLLB-200 覆盖 200 种语言，包含泰语、俄语、缅甸语、越南语、菲律宾语。",
             )
         )
         for pack in TRANSLATION_PACKS:

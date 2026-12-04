@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __app_name__ = "GameLens"
 __app_name_zh__ = "游戏镜译"
 __repo_url__ = "https://github.com/your-name/game-lens"

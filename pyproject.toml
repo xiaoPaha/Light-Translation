@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gamelens"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lightweight offline in-game screenshot translator (OCR + local NMT)"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,7 +28,6 @@ dependencies = [
     "pillow>=10.0",
     "mss>=9.0",
     "ctranslate2>=4.0",
-    "sentencepiece>=0.2",
     "tokenizers>=0.15",
 ]
 
