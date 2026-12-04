@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.testtmp*
+.pip-cache/
+.uvcache/
+.piptmp/
+.scratch/
+.devdata*/
+.devmodels/
+.tools/
+.prtmp/
+
+# Application data
+data/
+*.log
+self-test.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# PowerToys / temporary archives
+*.7z
+*.zip

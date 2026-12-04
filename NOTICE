@@ -1,0 +1,47 @@
+GameLens — third-party notices
+================================
+
+This project bundles or downloads the following third-party components.
+The MIT license in LICENSE applies only to the original source code of
+GameLens, not to these components.
+
+Runtime libraries
+-----------------
+* Qt 6 / PySide6 — LGPL-3.0 (dynamically linked)
+  https://www.qt.io/qt-6/licensing
+* ONNX Runtime — MIT
+  https://github.com/microsoft/onnxruntime
+* CTranslate2 — MIT
+  https://github.com/OpenNMT/CTranslate2
+* OpenCV (opencv-python-headless) — Apache-2.0
+  https://github.com/opencv/opencv
+* NumPy — BSD-3-Clause
+* Pillow — HPND
+* mss — MIT
+* SentencePiece — Apache-2.0
+* tokenizers — Apache-2.0
+
+Bundled OCR models (src/gamelens/assets/models/ocr)
+---------------------------------------------------
+* PP-OCRv5 / PP-OCRv3 multilingual recognition models and the PP-OCRv3 text
+  detection model, converted to ONNX by the monkt/paddleocr-onnx project from
+  PaddleOCR. Apache-2.0.
+  https://huggingface.co/monkt/paddleocr-onnx
+  https://github.com/PaddlePaddle/PaddleOCR
+* Myanmar CRNN OCR model by ksithu. Apache-2.0.
+  https://huggingface.co/ksithu/myanmar-crnn-ocr
+
+Downloadable translation models
+-------------------------------
+* NLLB-200 distilled 600M, INT8 CTranslate2 conversion by Serkan007.
+  Model license: CC-BY-NC-4.0 — NON-COMMERCIAL USE ONLY.
+  https://huggingface.co/facebook/nllb-200-distilled-600M
+  https://huggingface.co/Serkan007/CTranslate2-nllb-200-int8
+* OPUS-MT English↔Chinese, CTranslate2 conversion by gaudi.
+  Model license: CC-BY-4.0.
+  https://huggingface.co/Helsinki-NLP/opus-mt-en-zh
+  https://huggingface.co/Helsinki-NLP/opus-mt-zh-en
+
+Model files are not part of the MIT-licensed source code. If you redistribute
+the application with models included, you must comply with the model licenses
+above (in particular the non-commercial restriction of NLLB-200).

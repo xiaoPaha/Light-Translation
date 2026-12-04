@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gamelens"
+version = "0.1.0"
+description = "Lightweight offline in-game screenshot translator (OCR + local NMT)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "GameLens contributors" }]
+keywords = ["ocr", "translation", "game", "overlay", "offline", "paddleocr", "nllb"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Win32 (MS Windows)",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics :: Capture :: Screen Capture",
+]
+dependencies = [
+    "PySide6-Essentials>=6.6,<7",
+    "onnxruntime>=1.17",
+    "opencv-python-headless>=4.8",
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "mss>=9.0",
+    "ctranslate2>=4.0",
+    "sentencepiece>=0.2",
+    "tokenizers>=0.15",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pyinstaller>=6.6"]
+
+[project.scripts]
+gamelens = "gamelens.app:main"
+
+[project.gui-scripts]
+gamelens-gui = "gamelens.app:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gamelens = ["assets/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+markers = [
+    "integration: needs real models / heavy computation",
+]

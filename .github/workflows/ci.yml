@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Unit & integration tests
+        run: pytest -q
+
+      - name: Headless self-test (source)
+        run: python -m gamelens --self-test
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Build executable
+        run: pyinstaller --noconfirm --clean packaging/gamelens.spec
+
+      - name: Smoke-test the packaged app
+        shell: pwsh
+        run: |
+          $env:LOCALAPPDATA = Join-Path $env:RUNNER_TEMP "appdata"
+          New-Item -ItemType Directory -Force $env:LOCALAPPDATA | Out-Null
+          $stdout = Join-Path $env:RUNNER_TEMP "gl-stdout.txt"
+          $stderr = Join-Path $env:RUNNER_TEMP "gl-stderr.txt"
+          $process = Start-Process -FilePath "dist/GameLens/GameLens.exe" `
+            -ArgumentList "--self-test" -Wait -PassThru `
+            -NoNewWindow -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          Write-Host "exit code: $($process.ExitCode)"
+          $log = Join-Path $env:LOCALAPPDATA "GameLens/self-test.log"
+          if (-not (Test-Path $log)) { throw "self-test log missing" }
+          $content = Get-Content $log -Raw -Encoding utf8
+          Write-Host $content
+          if ($content -match "FAILED") { throw "self-test failed" }
+          if ($null -ne $process.ExitCode -and $process.ExitCode -ne 0) { throw "self-test failed" }
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          $version = python -c "import gamelens; print(gamelens.__version__)"
+          Compress-Archive -Path "dist/GameLens/*" -DestinationPath "dist/GameLens-$version-win64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GameLens-win64
+          path: dist/GameLens-*-win64.zip
+          if-no-files-found: error
