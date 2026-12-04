@@ -8,7 +8,9 @@ dist/
 .venv/
 venv/
 .pytest_cache/
+pytest-cache-files-*/
 .testtmp*
+.tmp/
 .pip-cache/
 .uvcache/
 .piptmp/

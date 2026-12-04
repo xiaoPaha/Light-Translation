@@ -262,8 +262,8 @@ TRANSLATION_PACKS: tuple[ModelPack, ...] = (
     ModelPack(
         id="opus-en-zh",
         kind="translation",
-        name_zh="轻量英语 → 中文",
-        name_en="Lite English → Chinese (OPUS-MT)",
+        name_zh="实验性 · 轻量英语 → 中文",
+        name_en="Experimental: Lite English → Chinese (OPUS-MT)",
         description_zh="仅 160 MB，英语翻译为中文。只玩英文游戏时下载它即可。",
         description_en="Only 160 MB, translates English to Chinese. Ideal for English-only games.",
         size_mb=160.0,
@@ -283,8 +283,8 @@ TRANSLATION_PACKS: tuple[ModelPack, ...] = (
     ModelPack(
         id="opus-zh-en",
         kind="translation",
-        name_zh="轻量中文 → 英语",
-        name_en="Lite Chinese → English (OPUS-MT)",
+        name_zh="实验性 · 轻量中文 → 英语",
+        name_en="Experimental: Lite Chinese → English (OPUS-MT)",
         description_zh="仅 160 MB，把中文翻译成英语，适合和 opus-en-zh 配套使用。",
         description_en="Only 160 MB, translates Chinese to English.",
         size_mb=160.0,
