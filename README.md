@@ -5,9 +5,6 @@
 框选游戏画面 → 本地 OCR 识别 → 本地神经网络翻译 → 半透明浮层覆盖在原文位置。
 不需要显卡，不依赖 PyTorch / PaddlePaddle，不上传任何截图或文本。
 
-[![CI](https://github.com/your-name/light-translation/actions/workflows/ci.yml/badge.svg)](https://github.com/your-name/light-translation/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/your-name/light-translation)](https://github.com/your-name/light-translation/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-6C8CFF.svg)](LICENSE)
 
 ![主界面](docs/images/translate.png)
 
