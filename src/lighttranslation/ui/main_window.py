@@ -39,7 +39,7 @@ class MainWindow(QMainWindow):
         self.controller = controller
         self._force_close = False
         self._tray_hint_shown = False
-        self.setWindowTitle("GameLens · 游戏镜译")
+        self.setWindowTitle("Light Translation · 轻译")
         self.setMinimumSize(1040, 700)
         self.resize(1240, 800)
         self.setWindowIcon(theme.app_icon())
@@ -67,9 +67,9 @@ class MainWindow(QMainWindow):
         logo_row.addWidget(logo)
         text_layout = QVBoxLayout()
         text_layout.setSpacing(0)
-        title = QLabel("GameLens")
+        title = QLabel("Light Translation")
         title.setStyleSheet("font-size: 15px; font-weight: 700; letter-spacing: 0.4px;")
-        subtitle = QLabel("游戏镜译")
+        subtitle = QLabel("轻译")
         subtitle.setStyleSheet(f"color: {theme.TEXT_FAINT}; font-size: 10px; letter-spacing: 2px;")
         text_layout.addWidget(title)
         text_layout.addWidget(subtitle)

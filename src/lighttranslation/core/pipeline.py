@@ -51,6 +51,7 @@ class TranslationPipeline:
         lines = [line for line in ocr_result.lines if line.text.strip()]
         translate_ms = 0.0
         translated: list[str] = []
+        notes: list[str] = []
         if lines and source_lang != target:
             texts = [line.text for line in lines]
             t0 = time.perf_counter()
@@ -58,6 +59,7 @@ class TranslationPipeline:
                 translated = self.translator.translate_cached(texts, source_lang, target)
             else:
                 translated = self.translator.translate(texts, source_lang, target)
+            notes = list(getattr(self.translator, "last_notes", []) or [])
             translate_ms = (time.perf_counter() - t0) * 1000.0
         elif lines:
             translated = [line.text for line in lines]
@@ -70,13 +72,14 @@ class TranslationPipeline:
             translate_ms=translate_ms,
             engine_label=self.translator.last_backend,
         )
-        for line, translation in zip(lines, translated):
+        for index, (line, translation) in enumerate(zip(lines, translated)):
             result.lines.append(
                 TranslatedLine(
                     source=line.text,
                     translation=translation or line.text,
                     confidence=line.confidence,
                     box=line.box,
+                    note=notes[index] if index < len(notes) else "",
                 )
             )
         result.total_ms = (time.perf_counter() - started) * 1000.0

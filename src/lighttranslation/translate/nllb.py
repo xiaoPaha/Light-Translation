@@ -57,15 +57,24 @@ class NllbTranslator(Translator):
         return [lang.nllb] + pieces + ["</s>"]
 
     def translate(self, texts: list[str], source: str, target: str) -> list[str]:
+        return self.translate_mixed(texts, [source] * len(texts), target)
+
+    def translate_mixed(self, texts: list[str], sources: list[str], target: str) -> list[str]:
+        """Translate each line with its own source language (mixed chat)."""
         if not texts:
             return []
+        if len(sources) != len(texts):
+            raise ValueError("sources must have the same length as texts")
         target_lang = get_language(target)
         results: list[str | None] = [None] * len(texts)
-        indexed = [(i, _WHITESPACE.sub(" ", t).strip()) for i, t in enumerate(texts)]
-        indexed = [(i, t) for i, t in indexed if t]
+        indexed = [
+            (i, _WHITESPACE.sub(" ", t).strip(), sources[i])
+            for i, t in enumerate(texts)
+        ]
+        indexed = [(i, t, s) for i, t, s in indexed if t]
         for start in range(0, len(indexed), self.max_batch):
             chunk = indexed[start : start + self.max_batch]
-            batch = [self._encode(text, source) for _i, text in chunk]
+            batch = [self._encode(text, source) for _i, text, source in chunk]
             prefixes = [[target_lang.nllb] for _ in chunk]
             outputs = self.translator.translate_batch(
                 batch,
@@ -74,7 +83,7 @@ class NllbTranslator(Translator):
                 max_decoding_length=256,
                 max_input_length=512,
             )
-            for (index, _text), result in zip(chunk, outputs):
+            for (index, _text, _source), result in zip(chunk, outputs):
                 results[index] = self._decode(result.hypotheses[0], target_lang.nllb)
         return [r if r is not None else "" for r in results]
 

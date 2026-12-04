@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from gamelens.config import CONFIG_VERSION, Config
+from lighttranslation.config import CONFIG_VERSION, Config
 
 
 def test_overlay_dismiss_defaults():

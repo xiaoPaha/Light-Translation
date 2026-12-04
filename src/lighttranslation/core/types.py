@@ -88,6 +88,7 @@ class TranslatedLine:
     translation: str
     confidence: float
     box: Rect
+    note: str = ""
 
 
 @dataclass

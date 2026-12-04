@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from gamelens.config import Config, DEFAULT_HOTKEYS
+from lighttranslation.config import Config, DEFAULT_HOTKEYS
 
 
 def test_defaults_are_sane():

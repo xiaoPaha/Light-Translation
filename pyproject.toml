@@ -3,13 +3,13 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gamelens"
-version = "0.2.0"
+name = "lighttranslation"
+version = "0.3.0"
 description = "Lightweight offline in-game screenshot translator (OCR + local NMT)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
-authors = [{ name = "GameLens contributors" }]
+authors = [{ name = "Light Translation contributors" }]
 keywords = ["ocr", "translation", "game", "overlay", "offline", "paddleocr", "nllb"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -35,10 +35,10 @@ dependencies = [
 dev = ["pytest>=8", "pyinstaller>=6.6"]
 
 [project.scripts]
-gamelens = "gamelens.app:main"
+lighttranslation = "lighttranslation.app:main"
 
 [project.gui-scripts]
-gamelens-gui = "gamelens.app:main"
+lighttranslation-gui = "lighttranslation.app:main"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
@@ -47,7 +47,7 @@ package-dir = { "" = "src" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-gamelens = ["assets/**/*"]
+lighttranslation = ["assets/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

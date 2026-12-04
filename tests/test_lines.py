@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from gamelens.core.types import Rect
-from gamelens.ocr.engine import _Entry, build_lines
+from lighttranslation.core.types import Rect
+from lighttranslation.ocr.engine import _Entry, build_lines
 
 
 def entry(text: str, x: int, y: int, w: int = 80, h: int = 24, confidence: float = 0.9) -> _Entry:

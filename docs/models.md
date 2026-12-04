@@ -1,6 +1,7 @@
 # 模型说明
 
-GameLens 的模型分三类：**内置 OCR**、**可选 OCR**、**翻译模型**。
+Light Translation 的模型分三类：**内置 OCR**、**可选 OCR**、**翻译模型**。
+另有一个非神经网络的 **DOTA2 对局术语层**（见文末）。
 所有推理都在 CPU 上运行，通过 ONNX Runtime（OCR）与 CTranslate2（翻译）完成。
 
 内置 OCR 模型共约 43 MB，随程序分发。
@@ -44,15 +45,15 @@ GameLens 的模型分三类：**内置 OCR**、**可选 OCR**、**翻译模型**
 | `nllb-600m-int8` | NLLB-200 distilled 600M，INT8 CTranslate2 | 200 种语言，任意语言对 | ~651 MB | **CC-BY-NC-4.0** | 推荐 |
 
 NLLB 使用 FLORES-200 语言代码（如 `eng_Latn`、`zho_Hans`、`tha_Thai`、`rus_Cyrl`、
-`mya_Mymr`），代码映射见 `src/gamelens/languages.py`。
+`mya_Mymr`），代码映射见 `src/lighttranslation/languages.py`。
 
-> **许可提醒**：NLLB-200 是 CC-BY-NC-4.0，仅限非商业用途。GameLens 代码是 MIT，
+> **许可提醒**：NLLB-200 是 CC-BY-NC-4.0，仅限非商业用途。Light Translation 代码是 MIT，
 > 但如果你要商业分发，请替换成自建或可商用的 NMT 模型。
 
 ## 模型存放位置
 
 ```
-%LOCALAPPDATA%\GameLens\
+%LOCALAPPDATA%\LightTranslation\
   config.json
   history.jsonl
   logs\
@@ -61,27 +62,37 @@ NLLB 使用 FLORES-200 语言代码（如 `eng_Latn`、`zho_Hans`、`tha_Thai`�
     translation\<pack>\...
 ```
 
-内置 OCR 模型在安装目录的 `_internal/gamelens/assets/models/ocr`（PyInstaller onedir）。
+内置 OCR 模型在安装目录的 `_internal/lighttranslation/assets/models/ocr`（PyInstaller onedir）。
 
-便携模式：在 `GameLens.exe` 同目录创建空文件 `portable.flag`，数据会写到 exe 旁边的
+便携模式：在 `LightTranslation.exe` 同目录创建空文件 `portable.flag`，数据会写到 exe 旁边的
 `data\` 目录。
 
 ## 手动安装 / 离线部署
 
 1. 在任意有网络的机器下载模型文件（见上表仓库路径）。
-2. 按上表目录结构放到 `%LOCALAPPDATA%\GameLens\models\...`。
-3. 重启 GameLens，模型页会显示“已安装”。
+2. 按上表目录结构放到 `%LOCALAPPDATA%\LightTranslation\models\...`。
+3. 重启 Light Translation，模型页会显示“已安装”。
 
 也可以设置环境变量 `GAMELENS_DATA_DIR` 指向自定义数据目录。
 
 ## 添加新语言
 
-1. 在 `src/gamelens/languages.py` 的 `LANGUAGES` 中新增 `Language`（code、名称、
+1. 在 `src/lighttranslation/languages.py` 的 `LANGUAGES` 中新增 `Language`（code、名称、
    NLLB 代码、脚本、OCR 模型组）。
-2. 如果使用新的 OCR 模型组，在 `src/gamelens/core/catalog.py` 的 `OCR_OPTIONAL`
+2. 如果使用新的 OCR 模型组，在 `src/lighttranslation/core/catalog.py` 的 `OCR_OPTIONAL`
    中添加模型包，并在 `_OCR_REMOTE` 中配置远程路径。
 3. 若脚本没有空格，确认 `SCRIPT_*` 与 `SPACED_SCRIPTS` 设置正确。
-4. 运行 `pytest` 与 `python -m gamelens --self-test`。
+4. 运行 `pytest` 与 `python -m lighttranslation --self-test`。
+
+## DOTA2 对局术语层
+
+不是模型文件，不占额外体积：`src/lighttranslation/translate/dota.py` 内置 100+ 条
+DOTA2 缩写、英雄、物品术语和聊天规则，随程序分发。启用方式：
+
+- 翻译页「模式」选择「DOTA2 对局」；或
+- 模型页「DOTA2 对局专用术语」→ 启用。
+
+它仍然只调用 NLLB-200 进行自然语言翻译，术语和缩写由本地规则处理。
 
 ## 校验和
 

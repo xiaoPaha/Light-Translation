@@ -1,8 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for GameLens (onedir build).
+"""PyInstaller spec for Light Translation (onedir build).
 
 Build with:
-    pyinstaller --noconfirm --clean packaging/gamelens.spec
+    pyinstaller --noconfirm --clean packaging/lighttranslation.spec
 """
 
 import os
@@ -11,11 +11,11 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_dynamic_libs
 
 ROOT = Path(SPECPATH).parent
-CONSOLE = os.environ.get("GAMELENS_CONSOLE") == "1"
-ICON = ROOT / "src" / "gamelens" / "assets" / "icons" / "app.ico"
+CONSOLE = os.environ.get("LIGHTTRANSLATION_CONSOLE", os.environ.get("GAMELENS_CONSOLE")) == "1"
+ICON = ROOT / "src" / "lighttranslation" / "assets" / "icons" / "app.ico"
 VERSION_FILE = ROOT / "packaging" / "version_info.txt"
 
-datas = [(str(ROOT / "src" / "gamelens" / "assets"), "gamelens/assets")]
+datas = [(str(ROOT / "src" / "lighttranslation" / "assets"), "lighttranslation/assets")]
 binaries = collect_dynamic_libs("ctranslate2") + collect_dynamic_libs("onnxruntime")
 
 hiddenimports = [
@@ -112,7 +112,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="GameLens",
+    name="LightTranslation",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -134,5 +134,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="GameLens",
+    name="LightTranslation",
 )

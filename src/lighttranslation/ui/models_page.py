@@ -73,6 +73,9 @@ class ModelsPage(QWidget):
                 "NLLB-200 覆盖 200 种语言，包含泰语、俄语、缅甸语、越南语、菲律宾语。",
             )
         )
+        self.dota_row = ModelRow()
+        self.dota_row.action_clicked.connect(self._dota_action)
+        layout.addWidget(self.dota_row)
         for pack in TRANSLATION_PACKS:
             row = ModelRow()
             row.action_clicked.connect(self._row_action)
@@ -96,6 +99,16 @@ class ModelsPage(QWidget):
         downloaded, total = disk_usage()
         self.storage_label.setText(
             f"已下载 {_fmt(downloaded)} · 数据目录共 {_fmt(total)}"
+        )
+        active_dota = self.controller.config.translate.profile == "dota2"
+        self.dota_row.configure(
+            "dota2",
+            "DOTA2 对局专用术语",
+            "内置 100+ DOTA2 缩写 / 英雄 / 物品术语，处理 [所有人] 频道、昵称前缀、击杀播报与脏话语气。",
+            "内置 · 无需下载 · 基于 NLLB 的术语模式",
+            "available" if not active_dota else "installed",
+            action_text="启用" if not active_dota else "使用中",
+            action="enable" if not active_dota else "installed",
         )
         for pack_id, row in self._rows.items():
             pack = self._packs[pack_id]
@@ -170,6 +183,11 @@ class ModelsPage(QWidget):
         QMessageBox.warning(self, "下载失败", message)
 
     # ------------------------------------------------------------------ actions
+    def _dota_action(self, _pack_id: str, action: str) -> None:
+        if action == "enable":
+            self.controller.show_dota_profile()
+            self.refresh()
+
     def _row_action(self, pack_id: str, action: str) -> None:
         pack = self._packs.get(pack_id)
         if pack is None:

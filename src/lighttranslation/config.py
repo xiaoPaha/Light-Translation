@@ -66,6 +66,8 @@ class TranslateConfig:
     max_input_chars: int = 400
     threads: int = 0
     target_lang: str = "zh"
+    # "general" or "dota2" (DOTA2 chat / hero / item terminology profile)
+    profile: str = "general"
 
 
 @dataclass

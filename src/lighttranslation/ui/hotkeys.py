@@ -130,7 +130,7 @@ class HotkeyManager(QObject):
                 parsed[action] = item
         self._ready.clear()
         self._thread = threading.Thread(
-            target=self._run, args=(parsed,), name="GameLensHotkeys", daemon=True
+            target=self._run, args=(parsed,), name="LightTranslationHotkeys", daemon=True
         )
         self._thread.start()
         self._ready.wait(timeout=2.0)

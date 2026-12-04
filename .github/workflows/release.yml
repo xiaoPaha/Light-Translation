@@ -29,18 +29,18 @@ jobs:
         run: pytest -q
 
       - name: Build
-        run: pyinstaller --noconfirm --clean packaging/gamelens.spec
+        run: pyinstaller --noconfirm --clean packaging/lighttranslation.spec
 
       - name: Package
         shell: pwsh
         run: |
-          $version = python -c "import gamelens; print(gamelens.__version__)"
-          Compress-Archive -Path "dist\\GameLens\\*" -DestinationPath "dist/GameLens-$version-win64.zip"
+          $version = python -c "import lighttranslation; print(lighttranslation.__version__)"
+          Compress-Archive -Path "dist\\LightTranslation\\*" -DestinationPath "dist/LightTranslation-$version-win64.zip"
           Get-ChildItem dist
 
       - name: Upload release asset
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/GameLens-*-win64.zip
+          files: dist/LightTranslation-*-win64.zip
           generate_release_notes: true
           draft: false

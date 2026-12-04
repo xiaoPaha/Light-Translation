@@ -1,4 +1,4 @@
-"""Filesystem locations used by GameLens.
+"""Filesystem locations used by Light Translation.
 
 Everything the app writes (config, downloaded models, logs, history) lives in a
 single data directory so that uninstalling is a single folder delete.
@@ -10,10 +10,11 @@ import os
 import sys
 from pathlib import Path
 
-from . import __app_name__
-
 PORTABLE_FLAG = "portable.flag"
-DATA_ENV = "GAMELENS_DATA_DIR"
+DATA_DIR_NAME = "LightTranslation"
+LEGACY_DATA_DIR_NAMES = ("GameLens",)
+DATA_ENV = "LIGHTTRANSLATION_DATA_DIR"
+LEGACY_DATA_ENV = "GAMELENS_DATA_DIR"
 
 
 def is_frozen() -> bool:
@@ -30,15 +31,15 @@ def _default_data_dir() -> Path:
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA")
         if base:
-            return Path(base) / __app_name__
+            return Path(base) / DATA_DIR_NAME
     elif sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / __app_name__
-    return Path.home() / ".local" / "share" / __app_name__.lower()
+        return Path.home() / "Library" / "Application Support" / DATA_DIR_NAME
+    return Path.home() / ".local" / "share" / DATA_DIR_NAME.lower()
 
 
 def app_data_dir() -> Path:
     """Return the writable data directory (overridable for tests/portable mode)."""
-    override = os.environ.get(DATA_ENV)
+    override = os.environ.get(DATA_ENV) or os.environ.get(LEGACY_DATA_ENV)
     if override:
         return Path(override).expanduser().resolve()
     if is_frozen() and (executable_dir() / PORTABLE_FLAG).exists():
@@ -46,10 +47,33 @@ def app_data_dir() -> Path:
     return _default_data_dir()
 
 
+def migrate_legacy_data_dir() -> None:
+    """Move a pre-rename ``%LOCALAPPDATA%\\GameLens`` directory to the new name.
+
+    The rename is atomic (same volume) so a 650 MB NLLB model does not need to be
+    downloaded again after upgrading from the GameLens release.
+    """
+    if os.environ.get(DATA_ENV) or os.environ.get(LEGACY_DATA_ENV):
+        return
+    if is_frozen() and (executable_dir() / PORTABLE_FLAG).exists():
+        return
+    target = _default_data_dir()
+    if target.exists():
+        return
+    for legacy_name in LEGACY_DATA_DIR_NAMES:
+        legacy = target.parent / legacy_name
+        if legacy.exists():
+            try:
+                legacy.rename(target)
+            except OSError:
+                pass
+            return
+
+
 def resource_dir() -> Path:
     """Directory that contains bundled read-only resources."""
     if is_frozen():
-        return Path(getattr(sys, "_MEIPASS")) / "gamelens"
+        return Path(getattr(sys, "_MEIPASS")) / "lighttranslation"
     return Path(__file__).resolve().parent
 
 
@@ -86,6 +110,7 @@ def cache_dir() -> Path:
 
 
 def ensure_dirs() -> None:
+    migrate_legacy_data_dir()
     for path in (app_data_dir(), models_dir(), ocr_models_dir(), translation_models_dir(), logs_dir(), cache_dir()):
         path.mkdir(parents=True, exist_ok=True)
 

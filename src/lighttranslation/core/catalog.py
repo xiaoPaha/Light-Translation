@@ -1,7 +1,7 @@
 """Catalogue of bundled and downloadable models.
 
 Only metadata lives here: no network access and no Qt. The installer in
-``gamelens.core.models`` consumes these definitions.
+``lighttranslation.core.models`` consumes these definitions.
 """
 
 from __future__ import annotations

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.3.0 — 2026-12-05
+
+### Added
+
+- Renamed the product to **Light Translation / 轻译** (package
+  `lighttranslation`, executable `LightTranslation.exe`, data directory
+  `%LOCALAPPDATA%\LightTranslation`). Existing `GameLens` data is renamed
+  automatically on first launch, so the downloaded NLLB model is kept.
+- **DOTA2 对局翻译模式**: a specialised profile on top of NLLB with 100+ Dota 2
+  abbreviations, hero names, item names, kill-feed/pause/disconnect handling,
+  preserved `[All] Name:` prefixes, profanity kept at its original tone, and
+  per-line notes for ambiguous terms (`np`, `ss`). Enable it from the translate
+  page or the Models page.
+- Notes are shown under each translated line in the results list.
+
+### Changed
+
+- Package layout moved from `src/gamelens` to `src/lighttranslation`; the
+  `GAMELENS_DATA_DIR` environment variable is still accepted as a fallback.
+
 ## 0.2.0 — 2026-12-05
 
 ### Added

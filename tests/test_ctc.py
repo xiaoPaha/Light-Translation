@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from gamelens.ocr.recognizers import (
+from lighttranslation.ocr.recognizers import (
     build_myanmar_vocab,
     build_ppocr_charset,
     ctc_direct_decode,

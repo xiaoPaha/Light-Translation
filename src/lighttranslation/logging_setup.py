@@ -20,7 +20,7 @@ def setup_logging(debug: bool = False) -> None:
     for handler in list(root.handlers):
         root.removeHandler(handler)
     file_handler = RotatingFileHandler(
-        paths.logs_dir() / "gamelens.log",
+        paths.logs_dir() / "lighttranslation.log",
         maxBytes=2 * 1024 * 1024,
         backupCount=3,
         encoding="utf-8",
@@ -38,7 +38,7 @@ def setup_logging(debug: bool = False) -> None:
         if issubclass(exc_type, KeyboardInterrupt):
             sys.__excepthook__(exc_type, exc_value, exc_traceback)
             return
-        logging.getLogger("gamelens").error(
+        logging.getLogger("lighttranslation").error(
             "Unhandled exception", exc_info=(exc_type, exc_value, exc_traceback)
         )
 

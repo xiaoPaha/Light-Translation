@@ -73,7 +73,7 @@ class DismissWatcher(QObject):
             return
         self._fired = False
         self._ready.clear()
-        self._thread = threading.Thread(target=self._run, name="GameLensDismiss", daemon=True)
+        self._thread = threading.Thread(target=self._run, name="LightTranslationDismiss", daemon=True)
         self._thread.start()
         self._ready.wait(0.8)
 

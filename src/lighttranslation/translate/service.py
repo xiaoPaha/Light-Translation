@@ -9,6 +9,7 @@ from collections import OrderedDict
 from ..config import TranslateConfig
 from ..core.catalog import TRANSLATION_PACK_BY_ID, is_pack_installed, pack_install_dir
 from .base import MissingTranslationModel, Translator
+from .dota import translate_lines as translate_dota
 from .glossary import apply_post_edits
 from .nllb import NllbTranslator
 
@@ -23,9 +24,10 @@ class TranslationService:
         self._lock = threading.RLock()
         self._nllb: NllbTranslator | None = None
         self._nllb_failed = False
-        self._cache: OrderedDict[tuple[str, str, str], str] = OrderedDict()
+        self._cache: OrderedDict[tuple[str, str, str, str], tuple[str, str]] = OrderedDict()
         self._cache_limit = 4096
         self.last_backend = ""
+        self.last_notes: list[str] = []
 
     # ------------------------------------------------------------------ state
     def _nllb_available(self) -> bool:
@@ -38,6 +40,8 @@ class TranslationService:
         if source != "auto" and source == target:
             return "无需翻译"
         if self._nllb_available():
+            if self.config.profile == "dota2" and target == "zh":
+                return "NLLB-200 · DOTA2 术语"
             return "NLLB-200 · 本地"
         return "未安装模型"
 
@@ -66,33 +70,49 @@ class TranslationService:
         if not texts:
             return []
         if source == target:
+            self.last_notes = [""] * len(texts)
             return list(texts)
         if not self._nllb_available():
             raise MissingTranslationModel()
         engine: Translator = self._load_nllb()
         self.last_backend = engine.label
+
+        if self.config.profile == "dota2" and target == "zh":
+            dota_result = translate_dota(texts, source, target, engine)
+            self.last_notes = dota_result.notes
+            return dota_result.translations
+
         translated = engine.translate(texts, source, target)
+        self.last_notes = [""] * len(texts)
         return [apply_post_edits(text, original, target) for text, original in zip(translated, texts)]
 
     def translate_cached(self, texts: list[str], source: str, target: str) -> list[str]:
         results: list[str | None] = [None] * len(texts)
-        missing: dict[str, int] = {}
+        notes: list[str] = [""] * len(texts)
+        missing: dict[str, list[int]] = {}
+        profile = self.config.profile
         for index, text in enumerate(texts):
-            key = (source, target, text)
+            key = (profile, source, target, text)
             if key in self._cache:
                 self._cache.move_to_end(key)
-                results[index] = self._cache[key]
+                results[index], notes[index] = self._cache[key]
             else:
-                missing.setdefault(text, index)
+                missing.setdefault(text, []).append(index)
         if missing:
             translated = self.translate(list(missing.keys()), source, target)
-            for text, result in zip(missing.keys(), translated):
-                key = (source, target, text)
-                self._cache[key] = result
+            translate_notes = list(self.last_notes)
+            for position, text in enumerate(missing):
+                output = translated[position] if position < len(translated) else ""
+                note = translate_notes[position] if position < len(translate_notes) else ""
+                key = (profile, source, target, text)
+                self._cache[key] = (output, note)
                 self._cache.move_to_end(key)
-                results[missing[text]] = result
+                for index in missing[text]:
+                    results[index] = output
+                    notes[index] = note
             while len(self._cache) > self._cache_limit:
                 self._cache.popitem(last=False)
+        self.last_notes = notes
         return [r if r is not None else "" for r in results]
 
     # ------------------------------------------------------------------ lifecycle
@@ -102,6 +122,7 @@ class TranslationService:
             self._nllb_failed = False
             self._cache.clear()
             self.last_backend = ""
+            self.last_notes = []
 
     def prewarm(self, source: str = "en", target: str = "zh") -> None:
         try:

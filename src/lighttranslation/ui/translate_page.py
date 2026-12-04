@@ -59,9 +59,16 @@ class TranslatePage(QWidget):
         row.addWidget(arrow)
         row.addWidget(_label("译为"))
         self.target_combo = QComboBox()
-        self.target_combo.setMinimumWidth(150)
+        self.target_combo.setMinimumWidth(145)
         self.target_combo.currentIndexChanged.connect(self._languages_changed)
         row.addWidget(self.target_combo)
+        row.addWidget(_label("模式"))
+        self.profile_combo = QComboBox()
+        self.profile_combo.addItem("通用翻译", "general")
+        self.profile_combo.addItem("DOTA2 对局", "dota2")
+        self.profile_combo.setMinimumWidth(132)
+        self.profile_combo.currentIndexChanged.connect(self._profile_changed)
+        row.addWidget(self.profile_combo)
         row.addStretch(1)
 
         self.btn_region = QPushButton("框选翻译")
@@ -81,6 +88,14 @@ class TranslatePage(QWidget):
         self.btn_live.clicked.connect(self.controller.toggle_live)
         row.addWidget(self.btn_live)
         toolbar.add_layout(row)
+        self.profile_hint = QLabel(
+            "DOTA2 模式：保留昵称与频道前缀；按 DOTA2 语境翻译缩写、英雄、物品、击杀播报，"
+            "并保留脏话语气。"
+        )
+        self.profile_hint.setWordWrap(True)
+        self.profile_hint.setStyleSheet(f"color: {theme.AMBER}; font-size: 11px;")
+        self.profile_hint.hide()
+        toolbar.add(self.profile_hint)
         root.addWidget(toolbar)
 
         self.banner = QFrameBanner()
@@ -173,9 +188,14 @@ class TranslatePage(QWidget):
         self.source_combo.setCurrentIndex(max(0, index))
         index = self.target_combo.findData(config.ui.target_lang)
         self.target_combo.setCurrentIndex(max(0, index))
+        self.profile_combo.blockSignals(True)
+        index = self.profile_combo.findData(config.translate.profile)
+        self.profile_combo.setCurrentIndex(max(0, index))
+        self.profile_combo.blockSignals(False)
         self.source_combo.blockSignals(False)
         self.target_combo.blockSignals(False)
         self.source_combo.setToolTip("自动检测目前支持英语、俄语、泰语等；缅甸语请手动选择。")
+        self._apply_profile_state(config.translate.profile)
 
     def refresh_hotkeys(self) -> None:
         hotkeys = self.controller.config.hotkeys
@@ -188,7 +208,11 @@ class TranslatePage(QWidget):
         service = self.controller.pipeline.translator
         has_model = service.has_any_model()
         self.banner.setVisible(not has_model)
-        self.engine_badge.setText("NLLB-200 · 本地就绪" if has_model else "未安装翻译模型")
+        self.engine_badge.setText(
+            service.describe(self.controller.config.ui.source_lang, self.controller.config.ui.target_lang)
+            if has_model
+            else "未安装翻译模型"
+        )
         if has_model:
             self.engine_badge.setProperty("role", "success")
             self.engine_badge.style().unpolish(self.engine_badge)
@@ -231,7 +255,14 @@ class TranslatePage(QWidget):
             return
         for index, line in enumerate(result.lines, start=1):
             card = LineCard(index)
-            card.set_line(index, line.source, line.translation, line.confidence, result.source_lang)
+            card.set_line(
+                index,
+                line.source,
+                line.translation,
+                line.confidence,
+                result.source_lang,
+                getattr(line, "note", ""),
+            )
             card.copy_requested.connect(self.controller.copy_text)
             self.results_layout.insertWidget(self.results_layout.count() - 1, card)
             self._cards.append(card)
@@ -262,6 +293,34 @@ class TranslatePage(QWidget):
         target = self.target_combo.currentData()
         if source and target:
             self.controller.set_languages(source, target)
+
+    def _profile_changed(self) -> None:
+        profile = str(self.profile_combo.currentData() or "general")
+        self.controller.set_profile(profile)
+        self._apply_profile_state(profile)
+        self.refresh_model_state()
+
+    def _apply_profile_state(self, profile: str) -> None:
+        dota = profile == "dota2"
+        self.profile_hint.setVisible(dota)
+        self.target_combo.setEnabled(not dota)
+        if dota:
+            self.target_combo.blockSignals(True)
+            index = self.target_combo.findData("zh")
+            self.target_combo.setCurrentIndex(max(0, index))
+            self.target_combo.blockSignals(False)
+            self.status.setText("DOTA2 模式已启用 · 建议源语言选“自动检测”")
+        else:
+            self.status.setText("就绪 · 等待截图")
+        self.refresh_model_state()
+
+    def refresh_profile(self) -> None:
+        profile = self.controller.config.translate.profile
+        self.profile_combo.blockSignals(True)
+        index = self.profile_combo.findData(profile)
+        self.profile_combo.setCurrentIndex(max(0, index))
+        self.profile_combo.blockSignals(False)
+        self._apply_profile_state(profile)
 
     def _copy_all(self) -> None:
         texts = "\n".join(card.copy_source_text() for card in self._cards)

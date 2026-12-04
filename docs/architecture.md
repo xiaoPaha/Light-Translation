@@ -2,7 +2,7 @@
 
 ## 总览
 
-GameLens 是一个单进程 Qt 应用，重计算全部在后台线程中完成。界面、OCR、翻译、
+Light Translation 是一个单进程 Qt 应用，重计算全部在后台线程中完成。界面、OCR、翻译、
 模型下载相互解耦，核心模块不依赖 Qt，方便测试与复用。
 
 ```
@@ -88,8 +88,23 @@ GameLens 是一个单进程 Qt 应用，重计算全部在后台线程中完成�
   `tokenizers.Tokenizer` 编解码，`translate_batch` 一次处理多行。
 - 模型在第一次翻译时加载并常驻；`engine` 配置项预留给未来的本地引擎。
 - 行级 LRU 缓存（`translate_cached`）供实时模式使用；命中时重排序到队尾。
+  缓存键包含翻译模式，切换通用 / DOTA2 不会串用旧结果。
 - 术语后处理：仅当源句包含对应英文术语时，修正 NLLB 的常见 UI 误译
   （Health→生命值、Mana→法力值等）。
+
+### DOTA2 对局模式
+
+`translate/dota.py` 是一个建立在 NLLB 之上的**术语/规则层**，不是独立训练的模型：
+
+1. `_split_prefix` 拆出 `[All]` / `[所有人]` 频道和 `昵称:` 前缀，只翻译正文。
+2. 击杀播报、暂停、掉线、放弃比赛先用正则转成中文播报。
+3. `_replace_terms` 用 100+ 条术语表（最长优先、词边界匹配）把缩写、英雄、物品
+   替换成官方中文，例如 `cm missing` → `水晶室女 敌人不见了`，`bkb` → `黑皇杖`。
+   纯术语行不再调用 NMT。
+4. 剩余自然语言按行判断语言（西里尔→`ru`，常见西/葡词→`es`/`pt`，否则用配置），
+   以中文专名混排送入 NLLB；`translate_mixed` 允许同一批次每行使用不同源语言。
+5. 歧义缩写 `np` / `ss` 的选择写进每行 `note`，主界面译文下方用黄色小字展示。
+6. 脏话（`cyka`、`blyat`、`kys`）走直接映射，不经过会“净化”的 NMT 输出。
 
 ## 实时翻译
 
@@ -111,9 +126,10 @@ GameLens 是一个单进程 Qt 应用，重计算全部在后台线程中完成�
 - 进度回调（下载线程 → Qt 信号 → 进度条）；
 - 安装标记 `installed.json` 与删除。
 
-内置 OCR 模型位于 `src/gamelens/assets/models/ocr`，随 PyInstaller 打包；
-可选模型下载到 `%LOCALAPPDATA%\GameLens\models`。便携模式：在 exe 同目录放
-`portable.flag`，数据目录变为 `./data`。
+内置 OCR 模型位于 `src/lighttranslation/assets/models/ocr`，随 PyInstaller 打包；
+可选模型下载到 `%LOCALAPPDATA%\LightTranslation\models`。便携模式：在 exe 同目录放
+`portable.flag`，数据目录变为 `./data`。升级自旧版时会自动把
+`%LOCALAPPDATA%\GameLens` 改名为 `LightTranslation`，保留已下载模型。
 
 ## 线程与生命周期
 

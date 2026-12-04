@@ -1,4 +1,4 @@
-"""Test fixtures: make the src layout importable before gamelens imports."""
+"""Test fixtures: make the src layout importable before lighttranslation imports."""
 
 from __future__ import annotations
 

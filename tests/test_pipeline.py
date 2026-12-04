@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from gamelens.core.pipeline import TranslationPipeline
-from gamelens.core.types import OcrLine, OcrResult, Rect
+from lighttranslation.core.pipeline import TranslationPipeline
+from lighttranslation.core.types import OcrLine, OcrResult, Rect
 
 
 class FakeOcr:

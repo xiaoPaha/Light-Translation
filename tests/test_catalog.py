@@ -2,15 +2,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from gamelens import paths
-from gamelens.core.catalog import (
+from lighttranslation import paths
+from lighttranslation.core.catalog import (
     OCR_BUNDLED,
     OCR_OPTIONAL,
     PACK_BY_ID,
     TRANSLATION_PACKS,
     is_pack_installed,
 )
-from gamelens.core.models import _endpoint_url, pack_size_bytes
+from lighttranslation.core.models import _endpoint_url, pack_size_bytes
 
 
 def test_bundled_models_are_present():

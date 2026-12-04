@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from gamelens.languages import (
+from lighttranslation.languages import (
     SCRIPT_LATIN,
     SCRIPT_MYANMAR,
     get_language,

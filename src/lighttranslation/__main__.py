@@ -1,4 +1,4 @@
-"""Package entry point: ``python -m gamelens``."""
+"""Package entry point: ``python -m lighttranslation``."""
 
 from __future__ import annotations
 

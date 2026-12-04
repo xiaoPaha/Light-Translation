@@ -27,7 +27,7 @@ DOWNLOAD_ENDPOINTS = (
 )
 
 CHUNK_SIZE = 512 * 1024
-USER_AGENT = f"GameLens/{__version__} (+https://github.com/your-name/game-lens)"
+USER_AGENT = f"LightTranslation/{__version__} (+https://github.com/your-name/light-translation)"
 
 
 class DownloadError(RuntimeError):

@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "src" / "gamelens" / "assets" / "icons"
+OUT = ROOT / "src" / "lighttranslation" / "assets" / "icons"
 SIZE = 512
 
 FONT_CANDIDATES = [

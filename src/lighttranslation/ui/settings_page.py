@@ -240,7 +240,7 @@ class SettingsPage(QWidget):
         config.ui.history_enabled = self.history_enabled.isChecked()
         self.controller.apply_settings()
         self.status.setText("已保存")
-        self.controller.notify("GameLens", "设置已保存")
+        self.controller.notify("Light Translation", "设置已保存")
 
     def _reset(self) -> None:
         answer = QMessageBox.question(

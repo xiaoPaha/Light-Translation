@@ -25,8 +25,8 @@ def _synthetic_frame() -> np.ndarray:
 
 
 def test_english_ocr_end_to_end():
-    from gamelens.config import OcrConfig
-    from gamelens.ocr.engine import OcrEngine
+    from lighttranslation.config import OcrConfig
+    from lighttranslation.ocr.engine import OcrEngine
 
     engine = OcrEngine(OcrConfig(max_side=960))
     result = engine.recognize(_synthetic_frame(), "en")
@@ -38,8 +38,8 @@ def test_english_ocr_end_to_end():
 
 
 def test_missing_model_raises_for_uninstalled_language():
-    from gamelens.ocr.engine import OcrEngine
-    from gamelens.ocr.registry import MissingOcrModel
+    from lighttranslation.ocr.engine import OcrEngine
+    from lighttranslation.ocr.registry import MissingOcrModel
 
     engine = OcrEngine()
     with pytest.raises(MissingOcrModel):

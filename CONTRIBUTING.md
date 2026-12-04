@@ -1,4 +1,4 @@
-# Contributing to GameLens
+# Contributing to Light Translation
 
 Thanks for helping! This project is a small, dependency-light Windows desktop app, so
 please keep changes focused and testable.
@@ -10,11 +10,11 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 pytest -q
-python -m gamelens
+python -m lighttranslation
 ```
 
 - Python 3.10+; Windows is the primary target (global hotkeys / mss / DWM).
-- Please keep the core (`gamelens.core`, `gamelens.ocr`, `gamelens.translate`)
+- Please keep the core (`lighttranslation.core`, `lighttranslation.ocr`, `lighttranslation.translate`)
   free of Qt imports so it stays unit-testable.
 - UI strings are Simplified Chinese; code, comments and docs are English/Chinese mixed.
 
@@ -22,7 +22,7 @@ python -m gamelens
 
 1. Fork, create a feature branch.
 2. Add or update tests for behavior changes.
-3. Run `pytest -q` and `python -m gamelens --self-test`.
+3. Run `pytest -q` and `python -m lighttranslation --self-test`.
 4. If you touch packaging, run `.\packaging\build.ps1` and launch the built exe.
 5. Describe user-visible changes and model/license impacts in the PR.
 
@@ -30,8 +30,8 @@ python -m gamelens
 
 See [docs/models.md](docs/models.md#添加新语言). A language needs:
 
-- an entry in `src/gamelens/languages.py`
-- an OCR pack in `src/gamelens/core/catalog.py` (bundled or downloadable)
+- an entry in `src/lighttranslation/languages.py`
+- an OCR pack in `src/lighttranslation/core/catalog.py` (bundled or downloadable)
 - a NLLB FLORES-200 code
 - tests for spacing / script handling if the script is new
 
@@ -49,7 +49,7 @@ Please include:
 - Windows version and display scaling
 - Game name / mode (windowed, borderless, exclusive fullscreen)
 - Whether the region hotkey, OCR, or translation failed
-- `%LOCALAPPDATA%\GameLens\logs\gamelens.log`
+- `%LOCALAPPDATA%\LightTranslation\logs\lighttranslation.log`
 - A screenshot of the source text if possible (avoid personal information)
 
 ## Code style

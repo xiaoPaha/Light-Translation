@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from gamelens.translate.glossary import apply_post_edits
+from lighttranslation.translate.glossary import apply_post_edits
 
 
 def test_glossary_fixes_health_and_mana():

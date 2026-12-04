@@ -39,7 +39,7 @@ from .ui.workers import DownloadWorker, LiveWorker, TranslateWorker
 
 log = logging.getLogger(__name__)
 
-SINGLE_INSTANCE_NAME = "GameLens-single-instance"
+SINGLE_INSTANCE_NAME = "LightTranslation-single-instance"
 
 
 class AppController:
@@ -88,7 +88,7 @@ class AppController:
             self.window.show()
         if not self.pipeline.translator.has_any_model():
             QTimer.singleShot(600, self._first_run_hint)
-        log.info("GameLens %s started (data=%s)", __version__, paths.app_data_dir())
+        log.info("Light Translation %s started (data=%s)", __version__, paths.app_data_dir())
 
     def _first_run_hint(self) -> None:
         self.tray.showMessage(
@@ -103,7 +103,7 @@ class AppController:
             self._tray_hint_shown = True
             self.tray.showMessage(
                 __app_name__,
-                "GameLens 仍在后台运行。使用全局快捷键即可截图翻译。",
+                "Light Translation 仍在后台运行。使用全局快捷键即可截图翻译。",
                 QSystemTrayIcon.MessageIcon.Information,
                 3500,
             )
@@ -446,6 +446,22 @@ class AppController:
         if self._live is not None:
             self.stop_live()
 
+    def set_profile(self, profile: str) -> None:
+        profile = profile if profile in ("general", "dota2") else "general"
+        self.config.translate.profile = profile
+        if profile == "dota2":
+            self.config.ui.target_lang = "zh"
+            self.config.translate.target_lang = "zh"
+        self.config.save()
+        if self._live is not None:
+            self.stop_live()
+        self.window.translate_page.refresh_profile()
+        self.window.refresh_model_state()
+
+    def show_dota_profile(self) -> None:
+        self.set_profile("dota2")
+        self.show_page(0)
+
     # ------------------------------------------------------------------ models
     def download_pack(self, pack_id: str) -> None:
         if self._download is not None:
@@ -598,7 +614,7 @@ def run_self_test() -> int:
         frame = np.full((200, 900, 3), 24, dtype=np.uint8)
         cv2.putText(frame, "Inventory Gold 1245", (30, 90), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (240, 240, 240), 3)
 
-    log_line(f"GameLens {__version__} self-test")
+    log_line(f"Light Translation {__version__} self-test")
     log_line(f"data dir: {paths.app_data_dir()}")
     try:
         ocr = OcrEngine().recognize(frame, "en")
@@ -611,6 +627,23 @@ def run_self_test() -> int:
     if not ocr.lines:
         log_line("OCR produced no text")
         return finish(3)
+
+    try:
+        from .translate.dota import prepare as prepare_dota
+
+        for source_text, expected in (
+            ("gg", "打得不错"),
+            ("[All] Player: b", "[All] Player: 撤"),
+            ("Player: cm missing", "Player: 水晶室女 敌人不见了"),
+        ):
+            actual = prepare_dota(source_text).direct
+            if actual != expected:
+                log_line(f"DOTA2 profile FAILED: {source_text!r} -> {actual!r}")
+                return finish(5)
+        log_line("DOTA2 profile: ok")
+    except Exception as exc:  # noqa: BLE001
+        log_line(f"DOTA2 profile FAILED: {exc}")
+        return finish(5)
 
     try:
         service = TranslationService()
@@ -630,7 +663,7 @@ def run_self_test() -> int:
 
 def _enable_windows_taskbar_icon() -> None:
     try:
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("GameLens.ScreenshotTranslator")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("LightTranslation.ScreenshotTranslator")
     except Exception:  # pragma: no cover
         pass
 
@@ -673,7 +706,7 @@ def _on_show_message(connection, on_show) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="gamelens", description="GameLens screenshot translator")
+    parser = argparse.ArgumentParser(prog="lighttranslation", description="Light Translation screenshot translator")
     parser.add_argument("--version", action="store_true", help="print version and exit")
     parser.add_argument("--self-test", action="store_true", help="run a headless OCR/NMT smoke test")
     parser.add_argument("--smoke-test", action="store_true", help="start the GUI and exit after two seconds")
@@ -702,7 +735,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName(__app_name__)
     app.setApplicationDisplayName(f"{__app_name__} · {__app_name_zh__}")
     app.setApplicationVersion(__version__)
-    app.setOrganizationName("GameLens")
+    app.setOrganizationName("LightTranslation")
     app.setQuitOnLastWindowClosed(False)
     theme.apply_theme(app)
 

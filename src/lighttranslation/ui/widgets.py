@@ -1,4 +1,4 @@
-"""Reusable widgets for the GameLens interface."""
+"""Reusable widgets for the Light Translation interface."""
 
 from __future__ import annotations
 
@@ -246,8 +246,13 @@ class LineCard(QFrame):
         self.source = QLabel("")
         self.source.setWordWrap(True)
         self.source.setStyleSheet(f"color: {theme.TEXT_DIM}; font-size: 12px;")
+        self.note = QLabel("")
+        self.note.setWordWrap(True)
+        self.note.setStyleSheet(f"color: {theme.AMBER}; font-size: 11px;")
+        self.note.hide()
         text_layout.addWidget(self.translation)
         text_layout.addWidget(self.source)
+        text_layout.addWidget(self.note)
         top.addLayout(text_layout, 1)
 
         self.copy_button = QPushButton("复制")
@@ -258,12 +263,22 @@ class LineCard(QFrame):
         top.addWidget(self.copy_button, 0, Qt.AlignmentFlag.AlignTop)
         layout.addLayout(top)
 
-    def set_line(self, index: int, source: str, translation: str, confidence: float, lang: str) -> None:
+    def set_line(
+        self,
+        index: int,
+        source: str,
+        translation: str,
+        confidence: float,
+        lang: str,
+        note: str = "",
+    ) -> None:
         self.number.setText(f"{index:02d}")
         self.translation.setText(translation)
         name = get_language(lang).name_zh if lang else ""
         confidence_text = f" · {confidence * 100:.0f}%" if confidence else ""
         self.source.setText(f"{source}{confidence_text}" if not name else f"{name} · {source}")
+        self.note.setText(note)
+        self.note.setVisible(bool(note))
         self.copy_button.setToolTip("复制译文")
 
     def copy_source_text(self) -> str:
@@ -361,9 +376,9 @@ class ModelRow(QFrame):
             self.action.setEnabled(True)
         else:
             self.action.setText(action_text)
-            self.action.setProperty("role", "primary" if action == "install" else "ghost")
+            self.action.setProperty("role", "primary" if action in ("install", "enable") else "ghost")
             self.progress.hide()
-            self.action.setEnabled(action != "installed")
+            self.action.setEnabled(action in ("install", "remove", "enable", "cancel"))
         self.action.style().unpolish(self.action)
         self.action.style().polish(self.action)
 

@@ -9,7 +9,8 @@ from pathlib import Path
 log = logging.getLogger(__name__)
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-VALUE_NAME = "GameLens"
+VALUE_NAME = "LightTranslation"
+LEGACY_VALUE_NAMES = ("GameLens",)
 
 
 def _command() -> str:
@@ -18,7 +19,7 @@ def _command() -> str:
     python = Path(sys.executable)
     pythonw = python.with_name("pythonw.exe")
     exe = pythonw if pythonw.exists() else python
-    return f'"{exe}" -m gamelens'
+    return f'"{exe}" -m lighttranslation'
 
 
 def set_enabled(enabled: bool) -> bool:
@@ -30,9 +31,11 @@ def set_enabled(enabled: bool) -> bool:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as key:
             if enabled:
                 winreg.SetValueEx(key, VALUE_NAME, 0, winreg.REG_SZ, _command())
-            else:
+            for name in (VALUE_NAME, *LEGACY_VALUE_NAMES):
+                if enabled and name == VALUE_NAME:
+                    continue
                 try:
-                    winreg.DeleteValue(key, VALUE_NAME)
+                    winreg.DeleteValue(key, name)
                 except FileNotFoundError:
                     pass
         return True
